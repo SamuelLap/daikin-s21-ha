@@ -1,3 +1,4 @@
+# Composant : fork asund (maintenu, compatible ESPHome 2026.11). L'original joshbenner échoue : climate.CLIMATE_SCHEMA retiré.
 # Banc d'essai S21 sur ESP32-C6 (Waveshare ESP32-C6-Zero / mini). NON TESTÉ.
 # Broches TX/RX : étiquetées TX et RX sur la Waveshare ESP32-C6-Zero (TX = GPIO16, RX = GPIO17), confirmé par la photo de la carte.
 # Étapes : 1) flasher et vérifier Wi-Fi/API; 2) boucle TX<->RX; 3) brancher au S21 via le convertisseur de niveau.
@@ -24,7 +25,7 @@ wifi:
   password: !secret wifi_password
 
 external_components:
-  - source: github://joshbenner/esphome-daikin-s21@main
+  - source: github://asund/esphome-daikin-s21@main
     components: [daikin_s21]
 
 uart:
@@ -44,8 +45,8 @@ uart:
     #     - lambda: UARTDebug::log_hex(direction, bytes, ' ');
 
 daikin_s21:
-  tx_uart: s21_uart
-  rx_uart: s21_uart
+  uart_id: s21_uart
+  debug_protocol: true   # journal détaillé (état aux 60 s) : utile pour ce banc d'essai
 
 climate:
   - platform: daikin_s21

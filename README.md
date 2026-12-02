@@ -40,6 +40,7 @@ La carte intérieure est reliée au secteur. **Coupez le disjoncteur** avant d'o
 
 - [revk/ESP32-Faikout](https://github.com/revk/ESP32-Faikout) (Faikin) et son wiki sur le protocole S21
 - [joshbenner/esphome-daikin-s21](https://github.com/joshbenner/esphome-daikin-s21)
+- [asund/esphome-daikin-s21](https://github.com/asund/esphome-daikin-s21) (fork maintenu, GPL-3.0, utilisé comme composant externe, aucun code copié)
 - [luar123/zigbee_esphome](https://github.com/luar123/zigbee_esphome)
 - [Espressif esp-zigbee-sdk](https://github.com/espressif/esp-zigbee-sdk)
 
