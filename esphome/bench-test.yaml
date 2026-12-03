@@ -18,6 +18,8 @@ logger:
   hardware_uart: USB_SERIAL_JTAG   # logs par le port USB-C; libère UART0
 
 api:
+  encryption:
+    key: !secret api_key   # chiffre la connexion avec Home Assistant
 ota:
   - platform: esphome
 wifi:

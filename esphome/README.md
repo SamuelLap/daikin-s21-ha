@@ -1,7 +1,9 @@
 # Banc d'essai ESPHome (ESP32-C6)
 
 Fichier : [`bench-test.yaml`](bench-test.yaml). **Non testé** : à valider sur le matériel.
-Copier `secrets.example.yaml` vers `secrets.yaml` (ignoré par git) et y mettre le Wi-Fi.
+Copier `secrets.example.yaml` vers `secrets.yaml` (ignoré par git) et y mettre le Wi-Fi et la clé de l'API.
+
+**Clé de chiffrement de l'API** : la connexion avec Home Assistant est chiffrée. Générer une clé avec `openssl rand -base64 32` (ou copier celle proposée sur la page [ESPHome API](https://esphome.io/components/api.html)) et la coller dans `api_key`. Home Assistant demandera cette même clé à l'ajout de l'appareil.
 
 ## Câblage (S21 → convertisseur de niveau → C6)
 
