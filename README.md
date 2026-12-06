@@ -1,8 +1,11 @@
-# s21-zigbee
+# daikin-s21-ha
 
-Passerelle **Zigbee locale** pour thermopompes Daikin (série FTXM-W) via le port série **S21**, pour Home Assistant (Zigbee2MQTT). Aucun nuage, aucune API Daikin.
+Intégration **locale** de thermopompes Daikin (série FTXM-W) dans Home Assistant via le port série **S21**. Aucun nuage, aucune API Daikin. Deux variantes :
 
-> **Statut : début de projet.** Rien n'est encore testé sur le matériel. Ce dépôt documente la démarche.
+- **Wi‑Fi (ESPHome)** : un ESP32-C6 lit et commande l'unité par le port S21. Variante de départ, en test.
+- **Zigbee (routeur sans Wi‑Fi)** : même matériel, mais le C6/H2 se comporte comme un thermostat et un routeur Zigbee (Zigbee2MQTT), pour ne pas charger le réseau Wi‑Fi. N'existe pas encore ailleurs : à développer.
+
+> **Statut : banc d'essai.** Le C6 est flashé (ESPHome, Wi‑Fi) et l'UART est validée en bouclage. La lecture sur la vraie thermopompe n'est pas encore testée. Ce dépôt documente la démarche.
 
 ## Pourquoi
 
@@ -12,17 +15,17 @@ L'adaptateur Wi-Fi intégré des FTXM-W récents (firmware 3.1.0, `pv=3.40`) n'e
 
 ```
 Thermopompe (carte intérieure, port S21)
-   │  UART 2400 bauds 8E2, logique 5 V
-ESP32-H2 (routeur Zigbee)
-   │  Zigbee (thermostat 0x0201 + fan_control 0x0202)
-Zigbee2MQTT ── MQTT ── Home Assistant (entité climate)
+   │  UART 2400 bauds 8E2, logique 5 V (convertisseur de niveau)
+ESP32-C6
+   ├─ Wi-Fi + ESPHome ─────────────── Home Assistant (entité climate)
+   └─ Zigbee (à venir) ── Zigbee2MQTT ── MQTT ── Home Assistant
 ```
 
 ## Plan
 
-1. **Banc d'essai** : ESP32 ordinaire + ESPHome ([`esphome/`](esphome/)) pour valider la lecture/commande S21 sur FTXM12WVJU9.
-2. **Option A** : ESP32-H2 avec ESPHome (`daikin_s21` + composant Zigbee).
-3. **Option B** : firmware natif ESP-IDF ([`zigbee-h2/`](zigbee-h2/)), vrai thermostat Zigbee.
+1. **Banc d'essai Wi‑Fi** : ESP32-C6 + ESPHome ([`esphome/`](esphome/)) pour valider la lecture/commande S21 sur FTXM12WVJU9. Boîtier imprimable : [`cad/`](cad/).
+2. **Variante Zigbee, option A** : ESPHome (`daikin_s21` + composant Zigbee).
+3. **Variante Zigbee, option B** : firmware natif ESP-IDF ([`zigbee-h2/`](zigbee-h2/)), vrai thermostat Zigbee.
 4. **Z2M** : convertisseur externe ([`z2m/`](z2m/)).
 5. **HA** : carte thermostat ([`homeassistant/`](homeassistant/)).
 
@@ -30,7 +33,7 @@ Zigbee2MQTT ── MQTT ── Home Assistant (entité climate)
 
 - Intérieur FTXM12WVJU9 (fabriqué 2024-09, 208/230 V, R32), télécommande ARC466A70
 - Connecteur blanc **S21** à 5 broches sur la carte intérieure (non câblé)
-- ESP32 (banc d'essai), ESP32-H2 (final), convertisseur abaisseur 12–14 V → 3,3 V
+- ESP32-C6 (Waveshare C6-Zero), convertisseur de niveau 4 voies, régulateur abaisseur 14,5 V → 5 V (voir [docs/parts-list.md](docs/parts-list.md))
 
 ## Sécurité
 
