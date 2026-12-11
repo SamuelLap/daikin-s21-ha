@@ -159,5 +159,5 @@
 <text class="t" x="536" y="898">Schéma de filage en échelle</text>
 <text class="t tm" x="536" y="924">Rév. A · 2026-11-17 · Sam</text>
 <text class="t tm" x="536" y="950">Alim. S21 : 14,5 V c.c. (mesuré) · UART 2400 8E2</text>
-<text class="t tb" x="536" y="976">ÉTAT : NON VALIDÉ. Vérifier avant mise sous tension.</text>
+<text class="t tb" x="536" y="976">ÉTAT : validé en fonctionnement (banc, FTXM12WVJU9, 2026-12-09). Couper le disjoncteur avant tout câblage.</text>
 </svg>

@@ -5,7 +5,7 @@ Intégration **locale** de thermopompes Daikin (série FTXM-W) dans Home Assista
 - **Wi‑Fi (ESPHome)** : un ESP32-C6 lit et commande l'unité par le port S21. Variante de départ, en test.
 - **Zigbee (routeur sans Wi‑Fi)** : même matériel, mais le C6/H2 se comporte comme un thermostat et un routeur Zigbee (Zigbee2MQTT), pour ne pas charger le réseau Wi‑Fi. N'existe pas encore ailleurs : à développer.
 
-> **Statut : banc d'essai.** Le C6 est flashé (ESPHome, Wi‑Fi) et l'UART est validée en bouclage. La lecture sur la vraie thermopompe n'est pas encore testée. Ce dépôt documente la démarche.
+> **Statut : variante Wi‑Fi fonctionnelle sur FTXM12WVJU9 (pv 3.40).** Lecture et commandes validées depuis Home Assistant (mode, consigne, ventilateur, volet). Résultats : [docs/test-results.md](docs/test-results.md). Variante Zigbee : pas commencée.
 
 ## Pourquoi
 

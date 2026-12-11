@@ -1,8 +1,7 @@
 # Composant : fork asund (maintenu, compatible ESPHome 2026.11). L'original joshbenner échoue : climate.CLIMATE_SCHEMA retiré.
-# Banc d'essai S21 sur ESP32-C6 (Waveshare ESP32-C6-Zero / mini). NON TESTÉ.
+# Banc d'essai S21 sur ESP32-C6 (Waveshare ESP32-C6-Zero / mini). Validé sur FTXM12WVJU9 le 2026-12-09 (voir docs/test-results.md).
 # Broches TX/RX : étiquetées TX et RX sur la Waveshare ESP32-C6-Zero (TX = GPIO16, RX = GPIO17), confirmé par la photo de la carte.
 # Étapes : 1) flasher et vérifier Wi-Fi/API; 2) boucle TX<->RX; 3) brancher au S21 via le convertisseur de niveau.
-# Ne pas utiliser le climate avant d'avoir vérifié que les lectures sont bonnes.
 esphome:
   name: s21-bench
 
