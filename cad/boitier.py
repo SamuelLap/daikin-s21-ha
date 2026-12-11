@@ -1,5 +1,5 @@
 """Boîtier compact pour le montage S21 (Mini360 + convertisseur de niveau + ESP32-C6-Zero).
-Génère boitier_base.stl et boitier_couvercle.stl. Dimensions en mm. NON TESTÉ : vérifier au pied à coulisse.
+Rev B : sans oreilles, 10 mm de moins en L/l/H, fentes d'aération. Génère boitier_base.stl et boitier_couvercle.stl. Dimensions en mm. NON TESTÉ : vérifier au pied à coulisse.
 Usage : python3 boitier.py <dossier_sortie>
 Dépend de : numpy, trimesh, manifold3d
 """
@@ -16,12 +16,14 @@ JEU = 0.3                   # jeu d'impression autour de chaque module
 
 # ---------- Boîtier ----------
 WALL, FLOOR, LID = 2.0, 2.0, 2.0
-IN_X, IN_Y, IN_Z = 88.0, 44.0, 24.0   # volume intérieur
+IN_X, IN_Y, IN_Z = 78.0, 34.0, 14.0   # volume intérieur (rev B : 10 mm de moins partout)
 STANDOFF = 3.0              # hauteur de la carte au-dessus du plancher (soudures dessous)
-GAP = 8.0                   # espace entre modules
-X0 = 6.0                    # marge gauche (côté câble S21)
+GAP = 3.5                   # espace entre modules
+X0 = 5.0                    # marge gauche (côté câble S21)
 POST_D, POST_HOLE = 6.0, 1.7          # colonnes de vis M2 autotaraudeuses
 LID_HOLE = 2.4
+VENT_W, VENT_N, VENT_PITCH, VENT_X0 = 2.0, 9, 6.0, 13.0   # fentes d'aération
+VENT_Z0, VENT_Z1 = 3.0, 10.0                              # hauteur des fentes dans les murs
 LIP, LIP_T, LIP_CL = 3.0, 1.6, 0.25   # languette du couvercle
 
 def B(x0, x1, y0, y1, z0, z1):
@@ -72,19 +74,8 @@ def build():
     shell = B(ox0, ox1, oy0, oy1, oz0, oz1)
     cavity = B(0, IN_X, 0, IN_Y, 0, IN_Z + 1)
 
-    # oreilles de fixation (côtés longs)
-    ears = []
-    ex = IN_X/2
-    for side in (-1, 1):
-        yc = (oy0 - 6.5) if side < 0 else (oy1 + 6.5)
-        ear = union([B(ex-8, ex+8, min(yc, (oy0 if side < 0 else oy1)), max(yc, (oy0 if side < 0 else oy1)), oz0, oz0+3),
-                     Cz(ex-5, yc, oz0, oz0+3, 12), Cz(ex+5, yc, oz0, oz0+3, 12)])
-        ears.append(ear)
-    body = union([shell] + ears)
+    body = shell
     cuts = [cavity]
-    for side in (-1, 1):
-        yc = (oy0 - 6.5) if side < 0 else (oy1 + 6.5)
-        cuts += [Cz(ex-5, yc, oz0-1, oz0+4, 4.2), Cz(ex+5, yc, oz0-1, oz0+4, 4.2)]
 
     # positions des modules (centrés en Y)
     cy = IN_Y/2
@@ -99,8 +90,8 @@ def build():
     shift = IN_X - 1.0 - (cx0 + cw)
     mods[2] = (cx0 + shift, cy0, cw, cd)
     ends = [m[0] + m[2] for m in mods]
-    assert mods[1][0] >= mods[0][0] + mods[0][2] + 4, "modules trop serrés"
-    assert mods[2][0] >= mods[1][0] + mods[1][2] + 4, "modules trop serrés"
+    assert mods[1][0] >= mods[0][0] + mods[0][2] + 3, "modules trop serrés"
+    assert mods[2][0] >= mods[1][0] + mods[1][2] + 3, "modules trop serrés"
 
     adds = []
     for m in mods:
@@ -121,12 +112,17 @@ def build():
     # fente USB-C (mur X max), centrée sur le C6
     c6cy = mods[2][1] + mods[2][3]/2
     zc = STANDOFF + 1.6 + 1.6
-    cuts2.append(B(IN_X - 0.5, IN_X + WALL + 1, c6cy - 6.5, c6cy + 6.5, zc - 3.75, zc + 3.75))
+    cuts2.append(B(IN_X - 0.5, IN_X + WALL + 1, c6cy - 6, c6cy + 6, zc - 3.75, zc + 3.75))
     # entrée câble S21 (mur X min)
-    cuts2.append(B(-WALL - 1, 0.5, cy - 7, cy + 7, 1.0, 7.5))
+    cuts2.append(B(-WALL - 1, 0.5, cy - 6, cy + 6, 1.0, 7.5))
     # fentes d'attache (collier) dans le plancher, près de l'entrée
     for yy in (cy - 6, cy + 6):
-        cuts2.append(B(2.0, 5.2, yy - 2.0, yy + 2.0, oz0 - 1, 1))
+        cuts2.append(B(0.4, 3.4, yy - 2.0, yy + 2.0, oz0 - 1, 0.5))
+    # fentes d'aération verticales dans les deux murs longs (sans support : 2 mm de large)
+    for i in range(VENT_N):
+        xx = VENT_X0 + VENT_PITCH * i
+        for (ya, yb) in ((oy0 - 1, 0.5), (IN_Y - 0.5, oy1 + 1)):
+            cuts2.append(B(xx - VENT_W/2, xx + VENT_W/2, ya, yb, VENT_Z0, VENT_Z1))
     body = diff(body, cuts2)
 
     # ---------- couvercle (imprimé à l'envers : plaque posée sur le lit) ----------
@@ -150,6 +146,9 @@ def build():
             cone.apply_transform(trimesh.transformations.rotation_matrix(np.pi, (1, 0, 0)))
             cone.apply_translation((px, py, LID + 0.0))
             lcuts.append(cone)
+    for i in range(VENT_N):
+        xx = VENT_X0 + 1 + VENT_PITCH * i
+        lcuts.append(B(xx - VENT_W/2, xx + VENT_W/2, IN_Y/2 - 7, IN_Y/2 + 7, -1, LID + 1))
     lid = diff(lid, lcuts)
     return body, lid, mods
 
